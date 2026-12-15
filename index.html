@@ -5,34 +5,52 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LES STRATES</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;background:#fff;color:#111;font-family:Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;background:#fff;color:#000;font-family:"Times New Roman",Times,Georgia,serif}
+/* Flèche blanche à contour noir, dans l'esprit du curseur Windows 11. */
 html,body{height:100%;overflow:hidden}
 #site{position:fixed;inset:0;overflow:hidden;background:#fff}
 .strate{position:absolute;inset:0;width:100%;height:100%;display:none;background:#fff}
 .strate.active{display:block}
 /* Le carré est positionné avec un décalage en pourcentage : l'espace restant est
    réparti de façon identique en haut et en bas, au demi-pixel près. */
-.composition{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 6px),calc(100dvh - 6px));height:min(calc(100vw - 6px),calc(100dvh - 6px));display:block}
+.composition{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 8px),calc(100dvh - 8px));height:min(calc(100vw - 8px),calc(100dvh - 8px));display:block}
 .cell{position:relative;min-width:0;min-height:0;overflow:hidden}
 .blank{background:#fff}
 .media{position:absolute;inset:0;width:100%;height:100%;background:#111;cursor:pointer}
 .media img{width:100%;height:100%;display:block;object-fit:cover}
-.text{background:#000;color:#fff;padding:clamp(16px,3vw,38px);display:flex;flex-direction:column;justify-content:flex-end;overflow:auto}
-.text .n{font-size:10px;letter-spacing:.08em;margin-bottom:14px}
-.text h2{font-weight:400;font-size:clamp(17px,2vw,26px);line-height:1.1;margin:0 0 12px}
-.text p{font-size:clamp(12px,1.1vw,15px);line-height:1.45;margin:0;max-width:34em}
-/* Cartel : trois lignes à gauche ou à droite de l'image, alignées sur son bord inférieur. */
-#strate-meta{position:fixed;z-index:5;bottom:calc(50% - min(calc(100vw - 6px),calc(100dvh - 6px))/2 + 24px);display:flex;flex-direction:column;gap:7px;font-size:12px;line-height:1.3;color:#111;white-space:nowrap;font-family:"Segoe UI Variable Text","Segoe UI Variable Display","Segoe UI Variable","Segoe UI",Helvetica,Arial,sans-serif;font-weight:600}
-#strate-meta span{display:block}
-#strate-meta.side-left{left:12px;right:calc(50% + min(calc(100vw - 6px),calc(100dvh - 6px))/2 + 8px);align-items:flex-end;text-align:right}
-#strate-meta.side-right{right:12px;left:calc(50% + min(calc(100vw - 6px),calc(100dvh - 6px))/2 + 8px);align-items:flex-start;text-align:left}
-@media(max-width:760px){#strate-meta{font-size:10px}#strate-meta.side-left{left:4px;right:calc(50% + min(calc(100vw - 6px),calc(100dvh - 6px))/2 + 5px)}#strate-meta.side-right{right:4px;left:calc(50% + min(calc(100vw - 6px),calc(100dvh - 6px))/2 + 5px)}}
+.text{background:#fff;color:#000;padding:clamp(16px,3vw,38px);display:flex;flex-direction:column;justify-content:flex-end;overflow:auto}
+.text .n{font-size:15px;letter-spacing:0;margin-bottom:18px;color:#000;text-decoration:none}
+.text h2{font-weight:700;font-size:clamp(34px,5vw,58px);line-height:1.15;margin:0 0 20px}
+.text p{font-size:clamp(15px,1.4vw,19px);line-height:1.4;margin:0;max-width:34em}
+/* Cartel : titre et trois lignes bleues, toujours ancrés à gauche. */
+#strate-meta{position:fixed;z-index:5;bottom:4px;display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.3;color:#000;white-space:normal;overflow-wrap:anywhere;word-break:normal;font-family:"Times New Roman",Times,Georgia,serif;font-weight:400;width:calc(50vw - min(calc(100vw - 8px),calc(100dvh - 8px))/2 - 12px);max-width:44vw;min-width:0;padding:0 4px}
+#strate-meta span{display:block;max-width:100%}
+#strate-meta a{color:#0000EE;text-decoration:none}
+#strate-meta span:first-child{font-weight:700;font-size:clamp(26px,3.2vw,44px);line-height:1.08;margin-bottom:6px}
+#strate-meta span:nth-child(2),#strate-meta span:nth-child(3),#strate-meta span:nth-child(4){font-weight:700;color:#0000EE;text-decoration:none;background:transparent}
+#strate-meta{left:auto;right:calc(50vw + min(calc(100vw - 8px),calc(100dvh - 8px))/2 + 4px);align-items:flex-end;text-align:right}
+/* Sur les fenêtres étroites, le cartel passe en bas de l'écran pour ne jamais être rogné. */
+@media(max-width:1100px){#strate-meta{left:auto!important;right:calc(50vw + min(calc(100vw - 8px),calc(100dvh - 8px))/2 + 4px)!important;bottom:4px;width:auto;max-width:none;align-items:flex-end!important;text-align:right!important;font-size:13px;gap:5px;padding:4px 6px 4px 6px;background:transparent}#strate-meta span:first-child{font-size:clamp(22px,3vw,30px);line-height:1.05}}
+@media(max-width:760px){#strate-meta{font-size:12px;gap:4px}#strate-meta span:first-child{font-size:23px}}
 /* Chaque strate présente uniquement son média dans un carré centré. */
 /* Triangle de lecture blanc, centré, sans fond ni ombre. */
 .video-play{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-50%);border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid #fff;pointer-events:none}
 .arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);border:0;background:rgba(0,0,0,.55);color:#fff;font-size:26px;width:34px;height:44px;cursor:pointer}
 .arrow.prev{left:0}.arrow.next{right:0}
-.count{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;padding:4px 6px;font-size:10px}
+.count{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;padding:4px 6px;font-size:12px;font-family:"Times New Roman",Times,Georgia,serif}
+/* Bouton JPEG natif 6x6 px, affiché à 30x30 px, toujours au-dessus des pages. */
+#page-btn{position:fixed;z-index:1000;left:4px;top:4px;width:30px;height:30px;outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent;display:block;line-height:0;border:0;background:transparent;padding:0;cursor:pointer}
+#page-btn:focus,#page-btn:focus-visible,#page-btn:active{outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
+#page-btn img{display:block;width:30px;height:30px;min-width:30px;min-height:30px;object-fit:fill}
+/* Page de texte : véritable marge intérieure entre le texte et les quatre bords de la fenêtre. */
+#text-page{display:none;position:fixed;box-sizing:border-box;inset:0;z-index:25;background:#0000EE;color:#000;overflow:auto;text-align:left;font-family:"Times New Roman",Times,Georgia,serif;padding:4px !important}
+#text-page.open{display:block}
+#text-page-inner{box-sizing:border-box;width:100%;max-width:44em;min-height:calc(100% - 0px);margin:0;padding:42px 0 0;text-align:left}
+@media(max-width:600px){#text-page{padding:4px !important}}
+#text-page h1{font-weight:700;font-size:clamp(34px,5vw,58px);line-height:1.15;margin:0 0 20px}
+#text-page h3{font-weight:700;font-size:clamp(20px,2.4vw,28px);margin:26px 0 10px;color:#000;text-decoration:underline}
+#text-page p{font-size:clamp(15px,1.4vw,19px);line-height:1.4;margin:0 0 14px}
+#text-page a{color:#000;text-decoration:underline}
 #viewer{display:none;position:fixed;inset:0;background:#000;z-index:20;color:#fff}
 #viewer.open{display:flex;align-items:center;justify-content:center}
 #viewer img{width:100%;height:100%;object-fit:contain}
@@ -43,20 +61,22 @@ html,body{height:100%;overflow:hidden}
 .close{right:16px;top:12px;font-size:32px;padding:4px 12px}
 .nav{top:50%;transform:translateY(-50%);font-size:34px;width:48px;height:60px}
 .nav.prev{left:10px}.nav.next{right:10px}
-.caption{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);padding:6px 8px;font-size:11px}
+.caption{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);padding:6px 8px;font-size:13px;font-family:"Times New Roman",Times,Georgia,serif}
 /* Navigation verticale : une ligne fine et un curseur discret */
-#strate-control{position:fixed;z-index:10;right:3px;top:3px;bottom:3px;height:auto;width:24px;margin:0;padding:0;border:0;background:transparent;display:flex;align-items:stretch;justify-content:center;touch-action:none}
+#strate-control{position:fixed;z-index:10;right:4px;top:4px;bottom:4px;height:auto;width:12px;margin:0;padding:0;border:0;background:transparent;display:flex;align-items:stretch;justify-content:center;touch-action:none}
 /* La ligne est dessinée indépendamment du slider : son axe est exactement au centre du contrôle. */
-#strate-control::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;transform:translateX(-50%);background:#bdbdbd;pointer-events:none}
-#strate-slider{position:relative;z-index:1;appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;direction:ltr;width:24px;height:100%;margin:0;padding:0;background:transparent;cursor:ns-resize;touch-action:none;outline:none;align-self:stretch}
-#strate-slider::-webkit-slider-runnable-track{width:24px;background:transparent;border:0}
-#strate-slider::-moz-range-track{width:24px;background:transparent;border:0}
+#strate-control::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:#d5d5d5;border-radius:2px;pointer-events:none}
+#strate-slider{position:relative;z-index:1;appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;direction:ltr;width:12px;height:100%;margin:0;padding:0;background:transparent;cursor:ns-resize;touch-action:none;outline:none;align-self:stretch}
+#strate-slider::-webkit-slider-runnable-track{width:12px;background:transparent;border:0}
+#strate-slider::-moz-range-track{width:12px;background:transparent;border:0}
 #strate-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:2px;border:0;border-radius:0;background:transparent}
 #strate-slider::-moz-range-thumb{width:12px;height:2px;border:0;border-radius:0;background:transparent}
-#strate-handle{position:absolute;z-index:2;left:50%;top:0;width:12px;height:2px;background:#111;transform:translate(-50%,-50%);pointer-events:none}
-#strate-slider:focus-visible::-webkit-slider-thumb{outline:1px solid #777;outline-offset:3px}
-#strate-slider:focus-visible::-moz-range-thumb{outline:1px solid #777;outline-offset:3px}
-@media(max-width:560px){.text{padding:12px}.text .n{font-size:8px;margin-bottom:6px}.text h2{font-size:14px;margin-bottom:7px}.text p{font-size:10px}.arrow{width:27px;height:36px}#strate-control{right:2px;top:3px;bottom:3px;width:28px}#strate-slider{width:28px}}
+#strate-handle{position:absolute;z-index:2;left:50%;top:13px;width:6px;height:26px;background:#777;border-radius:999px;transform:translate(-50%,-50%);pointer-events:none;transition:background-color .12s ease,width .12s ease}
+#strate-slider:focus-visible::-webkit-slider-thumb{outline:1px solid #0000EE;outline-offset:3px}
+#strate-slider:focus-visible::-moz-range-thumb{outline:1px solid #0000EE;outline-offset:3px}
+#strate-control:hover #strate-handle{background:#333;width:7px}
+#strate-control:active #strate-handle{background:#000;width:7px}
+@media(max-width:560px){.text{padding:12px}.text .n{font-size:13px;margin-bottom:10px}.text h2{font-size:30px;margin-bottom:12px}.text p{font-size:14px}.arrow{width:27px;height:36px}}
 
 /* Commandes de diaporama : petites, blanches et sans fond */
 .arrow,.nav,.close{
@@ -70,8 +90,8 @@ html,body{height:100%;overflow:hidden}
   border-radius:0;
   background:transparent;
   color:#fff;
-  font-family:Helvetica,Arial,sans-serif;
-  font-size:20px;
+  font-family:"Times New Roman",Times,Georgia,serif;
+  font-size:22px;
   font-weight:400;
   line-height:1;
   text-align:center;
@@ -98,11 +118,46 @@ html,body{height:100%;overflow:hidden}
   .close{right:8px;top:8px}
 }
 
+/* Le curseur personnalisé prime sur les curseurs des éléments interactifs. */
+
+/* Suppression générale des surlignages de focus, de sélection et du tap mobile. */
+*, *::before, *::after {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus, :focus-visible, :active {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.media:focus, .media:focus-visible,
+#viewer video:focus, #viewer video:focus-visible,
+#strate-slider:focus, #strate-slider:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+#strate-slider:focus-visible::-webkit-slider-thumb,
+#strate-slider:focus-visible::-moz-range-thumb {
+  outline: none !important;
+}
+
 </style>
 </head>
 <body>
 <main id="site"></main>
-<div id="strate-meta" aria-live="polite"><span id="meta-title">Nom de l'œuvre</span><span id="meta-nature">Nature / technique</span><span id="meta-lieu">Lieu / année</span></div>
+
+<a id="page-btn" href="#page2" title="Page 2" aria-label="Aller à la page 2"><img id="page-btn-img" src="mire02.jpg" data-page1-src="mire01.png" data-page2-src="mire02.png" alt="Navigation" width="30" height="30"></a>
+<section id="text-page" role="dialog" aria-modal="true" aria-label="Deuxième page de texte">
+
+<div id="text-page-inner">
+<br>
+<p>La recherche de vie extraterrestre se heurte aujourd’hui à la difficulté de définir la vie elle-même. La frontière entre la matière inerte et celle qui se meut est trouble. L’idée d’une transformation spontanée s’éloigne, laissant entrevoir la possibilité d’une infinité de formes de vie intermédiaires. Une arborescence chaotique, plutôt qu’un spectre bipolaire non-vivant / vivant. Si même l’inerte peut être un ersatz de vie, qu’en est-il des choses qui s’animent déjà ? Pourrait-il y avoir quelque chose sur le point de devenir vivant, et pourquoi pas intelligent, dans un objet aussi insignifiant neurologiquement parlant, qu’un ventilateur ?</p>
+<br>
+<br>
+
+<h3>adrienchevrier@live.fr</h3>
+
+</div>
+</section>
+<div id="strate-meta" aria-live="polite"><span id="meta-title">Nom de l'œuvre</span><span id="meta-nature">Nature</span><span id="meta-date">Date</span><span id="meta-lieu">Lieu</span></div>
 <div id="strate-control"><input id="strate-slider" type="range" min="0" max="19" step="1" value="0" aria-label="Naviguer entre les strates"><span id="strate-handle" aria-hidden="true"></span></div>
 <div id="viewer" role="dialog" aria-modal="true">
 <button class="close" aria-label="Fermer">×</button><button class="nav prev" aria-label="Précédent">‹</button>
@@ -110,52 +165,66 @@ html,body{height:100%;overflow:hidden}
 </div>
 <script>
 // AJOUTER OU REMPLACER TES MÉDIAS :
-// Image seule :
-// { type:"image", title:"Titre", description:"Texte", media:"images/ma-photo.jpg" }
-// Vidéo : media désigne le fichier vidéo ; poster désigne une image INDÉPENDANTE
-// qui sera visible dans le carré avant le clic.
-// { type:"video", title:"Titre", description:"Texte", media:"videos/video-01.mp4", poster:"miniatures/video-01.jpg" }
-// Groupe de photos :
-// { type:"gallery", title:"Titre", description:"Texte", media:["images/photo-01.jpg","images/photo-02.jpg"] }
-// Chaque vidéo peut avoir sa propre miniature, modifiable sans toucher à la vidéo.
+// MODIFIER ICI LES INFORMATIONS DE CHAQUE STRATE :
+// type        = image, video ou gallery
+// title       = titre de l’œuvre (ligne blanche/noire du cartel)
+// nature      = 1re ligne bleue (ex. : installation, vidéo, photographie...)
+// lieu        = 2e ligne bleue (lieu et/ou année)
+// description= note facultative, indépendante des deux lignes bleues
+// media       = fichier image/vidéo, ou tableau de photos pour une galerie
+// poster      = miniature indépendante d'une vidéo
+// Exemple image :
+// { type:"image", title:"Titre", nature:"Photographie", lieu:"Marseille, 2026", media:"images/ma-photo.jpg" }
+// Exemple vidéo :
+// { type:"video", title:"Titre", nature:"Performance", lieu:"Paris, 2026", media:"videos/video-01.mp4", poster:"miniatures/video-01.jpg" }
+// Exemple galerie :
+// { type:"gallery", title:"Titre", nature:"Installation", lieu:"Lyon, 2025", media:["images/photo-01.jpg","images/photo-02.jpg"] }
 // Les chemins sont relatifs à ce fichier HTML.
 const STRATES = [
-{"type":"video","title":"WARM UP + RACE - COHERENCE COSMIQUE","description":"LIVE / 2026 / TUGBA VAROL + ADRIEN CHEVRIER","media":"cocolive.mp4","poster":"cocolive.png"},
-{"type":"video","title":"LAISSER MOI SHUNTER","description":"INSTALLATION / 2023 / LA MAISON DU JARDINIER / CHAUX LES PORTS","media":"shunter.mp4","poster":"shunter.png"},
-{"type":"gallery","title":"cubicuité","description":"installation, 2023","media":["cubicuite01.jpg","cubicuite02.jpg","cubicuite03.jpg","cubicuite04.jpg"]},
-{"type":"gallery","title":"LIMBO","description":"installation - 2018","media":["fantasme01.jpg","fantasme02.jpg","fantasme03.jpg"]},
-{"type":"image","title":"Fragments de lumière","description":"Une étude de la lumière sur une surface minérale. Texte provisoire à remplacer.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d8d3ca%22/%3E%3Cpath%20d%3D%22M0%20100%20L600%2020%20L600%20250%20L0%20340Z%22%20fill%3D%22%23292929%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22190%22%20r%3D%2295%22%20fill%3D%22%238c877e%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20330%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23292929%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M40%200%20L180%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%2040%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"gallery","title":"Études de matière","description":"Un ensemble de photographies autour des matières et des surfaces.","media":["data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c7c7c7%22/%3E%3Cpath%20d%3D%22M0%20137%20L600%2069%20L600%20274%20L0%20320Z%22%20fill%3D%22%23171717%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22217%22%20r%3D%22102%22%20fill%3D%22%23777777%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20345%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23171717%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M65%200%20L198%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20105%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23b9b2a7%22/%3E%3Cpath%20d%3D%22M0%20174%20L600%20118%20L600%20298%20L0%20300Z%22%20fill%3D%22%233a3936%22/%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22244%22%20r%3D%22109%22%20fill%3D%22%23e7e2d8%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20360%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%233a3936%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M90%200%20L216%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20170%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d2d2d2%22/%3E%3Cpath%20d%3D%22M0%20211%20L600%20167%20L600%20322%20L0%20280Z%22%20fill%3D%22%234b4b4b%22/%3E%3Ccircle%20cx%3D%22305%22%20cy%3D%22271%22%20r%3D%22116%22%20fill%3D%22%23999999%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20375%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%234b4b4b%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M115%200%20L234%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20235%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"]},
-{"type":"video","title":"Mouvement I","description":"Vidéo de démonstration. Le fichier vidéo pourra être remplacé dans le code.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23b9b2a7%22/%3E%3Cpath%20d%3D%22M0%20174%20L600%20118%20L600%20298%20L0%20300Z%22%20fill%3D%22%233a3936%22/%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22244%22%20r%3D%22109%22%20fill%3D%22%23e7e2d8%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20360%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%233a3936%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M90%200%20L216%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20170%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","poster":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23b9b2a7%22/%3E%3Cpath%20d%3D%22M0%20174%20L600%20118%20L600%20298%20L0%20300Z%22%20fill%3D%22%233a3936%22/%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22244%22%20r%3D%22109%22%20fill%3D%22%23e7e2d8%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20360%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%233a3936%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M90%200%20L216%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20170%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"image","title":"Architecture silencieuse","description":"Lignes, volumes et contrastes. Une description fictive pour tester la composition.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d2d2d2%22/%3E%3Cpath%20d%3D%22M0%20211%20L600%20167%20L600%20322%20L0%20280Z%22%20fill%3D%22%234b4b4b%22/%3E%3Ccircle%20cx%3D%22305%22%20cy%3D%22271%22%20r%3D%22116%22%20fill%3D%22%23999999%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20375%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%234b4b4b%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M115%200%20L234%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20235%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"gallery","title":"Trois paysages","description":"Un groupe de photographies à parcourir dans le carré ou en plein écran.","media":["data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c9c0b4%22/%3E%3Cpath%20d%3D%22M0%20248%20L600%20216%20L600%20346%20L0%20260Z%22%20fill%3D%22%23222222%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22298%22%20r%3D%22123%22%20fill%3D%22%237c756c%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20390%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23222222%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M140%200%20L252%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20300%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d8d3ca%22/%3E%3Cpath%20d%3D%22M0%20100%20L600%2020%20L600%20250%20L0%20340Z%22%20fill%3D%22%23292929%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22190%22%20r%3D%2295%22%20fill%3D%22%238c877e%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20330%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23292929%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M40%200%20L180%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%2040%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c7c7c7%22/%3E%3Cpath%20d%3D%22M0%20137%20L600%2069%20L600%20274%20L0%20320Z%22%20fill%3D%22%23171717%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22217%22%20r%3D%22102%22%20fill%3D%22%23777777%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20345%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23171717%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M65%200%20L198%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20105%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"]},
-{"type":"image","title":"Surface blanche","description":"Une photographie seule, sans effet ni encadrement supplémentaire.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d8d3ca%22/%3E%3Cpath%20d%3D%22M0%20100%20L600%2020%20L600%20250%20L0%20340Z%22%20fill%3D%22%23292929%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22190%22%20r%3D%2295%22%20fill%3D%22%238c877e%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20330%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23292929%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M40%200%20L180%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%2040%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"video","title":"Mouvement II","description":"Deuxième emplacement vidéo de démonstration.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c7c7c7%22/%3E%3Cpath%20d%3D%22M0%20137%20L600%2069%20L600%20274%20L0%20320Z%22%20fill%3D%22%23171717%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22217%22%20r%3D%22102%22%20fill%3D%22%23777777%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20345%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23171717%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M65%200%20L198%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20105%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","poster":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c7c7c7%22/%3E%3Cpath%20d%3D%22M0%20137%20L600%2069%20L600%20274%20L0%20320Z%22%20fill%3D%22%23171717%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22217%22%20r%3D%22102%22%20fill%3D%22%23777777%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20345%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23171717%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M65%200%20L198%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20105%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"gallery","title":"Détails urbains","description":"Une série de vues architecturales et de détails urbains.","media":["data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23b9b2a7%22/%3E%3Cpath%20d%3D%22M0%20174%20L600%20118%20L600%20298%20L0%20300Z%22%20fill%3D%22%233a3936%22/%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22244%22%20r%3D%22109%22%20fill%3D%22%23e7e2d8%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20360%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%233a3936%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M90%200%20L216%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20170%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d2d2d2%22/%3E%3Cpath%20d%3D%22M0%20211%20L600%20167%20L600%20322%20L0%20280Z%22%20fill%3D%22%234b4b4b%22/%3E%3Ccircle%20cx%3D%22305%22%20cy%3D%22271%22%20r%3D%22116%22%20fill%3D%22%23999999%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20375%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%234b4b4b%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M115%200%20L234%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20235%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c9c0b4%22/%3E%3Cpath%20d%3D%22M0%20248%20L600%20216%20L600%20346%20L0%20260Z%22%20fill%3D%22%23222222%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22298%22%20r%3D%22123%22%20fill%3D%22%237c756c%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20390%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23222222%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M140%200%20L252%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20300%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"]},
-{"type":"image","title":"Ligne d'horizon","description":"Une ligne de paysage entre espace et matière.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d2d2d2%22/%3E%3Cpath%20d%3D%22M0%20211%20L600%20167%20L600%20322%20L0%20280Z%22%20fill%3D%22%234b4b4b%22/%3E%3Ccircle%20cx%3D%22305%22%20cy%3D%22271%22%20r%3D%22116%22%20fill%3D%22%23999999%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20375%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%234b4b4b%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M115%200%20L234%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20235%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"video","title":"Mouvement III","description":"Troisième emplacement vidéo de démonstration.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c9c0b4%22/%3E%3Cpath%20d%3D%22M0%20248%20L600%20216%20L600%20346%20L0%20260Z%22%20fill%3D%22%23222222%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22298%22%20r%3D%22123%22%20fill%3D%22%237c756c%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20390%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23222222%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M140%200%20L252%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20300%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","poster":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c9c0b4%22/%3E%3Cpath%20d%3D%22M0%20248%20L600%20216%20L600%20346%20L0%20260Z%22%20fill%3D%22%23222222%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22298%22%20r%3D%22123%22%20fill%3D%22%237c756c%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20390%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23222222%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M140%200%20L252%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20300%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"gallery","title":"Études en noir et blanc","description":"Une galerie de photographies en noir et blanc.","media":["data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d8d3ca%22/%3E%3Cpath%20d%3D%22M0%20100%20L600%2020%20L600%20250%20L0%20340Z%22%20fill%3D%22%23292929%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22190%22%20r%3D%2295%22%20fill%3D%22%238c877e%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20330%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23292929%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M40%200%20L180%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%2040%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c7c7c7%22/%3E%3Cpath%20d%3D%22M0%20137%20L600%2069%20L600%20274%20L0%20320Z%22%20fill%3D%22%23171717%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22217%22%20r%3D%22102%22%20fill%3D%22%23777777%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20345%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23171717%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M65%200%20L198%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20105%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23b9b2a7%22/%3E%3Cpath%20d%3D%22M0%20174%20L600%20118%20L600%20298%20L0%20300Z%22%20fill%3D%22%233a3936%22/%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22244%22%20r%3D%22109%22%20fill%3D%22%23e7e2d8%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20360%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%233a3936%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M90%200%20L216%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20170%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"]},
-{"type":"image","title":"Espace et silence","description":"Une image et son texte dans la diagonale inversée.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c7c7c7%22/%3E%3Cpath%20d%3D%22M0%20137%20L600%2069%20L600%20274%20L0%20320Z%22%20fill%3D%22%23171717%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22217%22%20r%3D%22102%22%20fill%3D%22%23777777%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20345%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23171717%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M65%200%20L198%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20105%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"video","title":"Mouvement IV","description":"Quatrième emplacement vidéo de démonstration.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23b9b2a7%22/%3E%3Cpath%20d%3D%22M0%20174%20L600%20118%20L600%20298%20L0%20300Z%22%20fill%3D%22%233a3936%22/%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22244%22%20r%3D%22109%22%20fill%3D%22%23e7e2d8%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20360%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%233a3936%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M90%200%20L216%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20170%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","poster":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23b9b2a7%22/%3E%3Cpath%20d%3D%22M0%20174%20L600%20118%20L600%20298%20L0%20300Z%22%20fill%3D%22%233a3936%22/%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22244%22%20r%3D%22109%22%20fill%3D%22%23e7e2d8%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20360%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%233a3936%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M90%200%20L216%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20170%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"image","title":"Lumière oblique","description":"Une description fictive à remplacer par ton propre texte.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d2d2d2%22/%3E%3Cpath%20d%3D%22M0%20211%20L600%20167%20L600%20322%20L0%20280Z%22%20fill%3D%22%234b4b4b%22/%3E%3Ccircle%20cx%3D%22305%22%20cy%3D%22271%22%20r%3D%22116%22%20fill%3D%22%23999999%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20375%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%234b4b4b%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M115%200%20L234%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20235%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"gallery","title":"Roches et reliefs","description":"Un groupe de photographies consacré aux formes et aux reliefs.","media":["data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c9c0b4%22/%3E%3Cpath%20d%3D%22M0%20248%20L600%20216%20L600%20346%20L0%20260Z%22%20fill%3D%22%23222222%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22298%22%20r%3D%22123%22%20fill%3D%22%237c756c%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20390%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23222222%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M140%200%20L252%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20300%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d8d3ca%22/%3E%3Cpath%20d%3D%22M0%20100%20L600%2020%20L600%20250%20L0%20340Z%22%20fill%3D%22%23292929%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22190%22%20r%3D%2295%22%20fill%3D%22%238c877e%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20330%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23292929%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M40%200%20L180%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%2040%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c7c7c7%22/%3E%3Cpath%20d%3D%22M0%20137%20L600%2069%20L600%20274%20L0%20320Z%22%20fill%3D%22%23171717%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22217%22%20r%3D%22102%22%20fill%3D%22%23777777%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20345%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23171717%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M65%200%20L198%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20105%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"]},
-{"type":"image","title":"Composition ouverte","description":"Une photographie individuelle dans la composition.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d8d3ca%22/%3E%3Cpath%20d%3D%22M0%20100%20L600%2020%20L600%20250%20L0%20340Z%22%20fill%3D%22%23292929%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22190%22%20r%3D%2295%22%20fill%3D%22%238c877e%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20330%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23292929%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M40%200%20L180%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%2040%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"video","title":"Mouvement V","description":"Cinquième emplacement vidéo de démonstration.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c7c7c7%22/%3E%3Cpath%20d%3D%22M0%20137%20L600%2069%20L600%20274%20L0%20320Z%22%20fill%3D%22%23171717%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22217%22%20r%3D%22102%22%20fill%3D%22%23777777%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20345%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23171717%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M65%200%20L198%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20105%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","poster":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c7c7c7%22/%3E%3Cpath%20d%3D%22M0%20137%20L600%2069%20L600%20274%20L0%20320Z%22%20fill%3D%22%23171717%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22217%22%20r%3D%22102%22%20fill%3D%22%23777777%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20345%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23171717%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M65%200%20L198%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20105%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"gallery","title":"Variations","description":"Un groupe d'images avec navigation intégrée et diaporama.","media":["data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23b9b2a7%22/%3E%3Cpath%20d%3D%22M0%20174%20L600%20118%20L600%20298%20L0%20300Z%22%20fill%3D%22%233a3936%22/%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22244%22%20r%3D%22109%22%20fill%3D%22%23e7e2d8%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20360%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%233a3936%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M90%200%20L216%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20170%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d2d2d2%22/%3E%3Cpath%20d%3D%22M0%20211%20L600%20167%20L600%20322%20L0%20280Z%22%20fill%3D%22%234b4b4b%22/%3E%3Ccircle%20cx%3D%22305%22%20cy%3D%22271%22%20r%3D%22116%22%20fill%3D%22%23999999%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20375%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%234b4b4b%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M115%200%20L234%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20235%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c9c0b4%22/%3E%3Cpath%20d%3D%22M0%20248%20L600%20216%20L600%20346%20L0%20260Z%22%20fill%3D%22%23222222%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22298%22%20r%3D%22123%22%20fill%3D%22%237c756c%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20390%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23222222%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M140%200%20L252%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20300%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"]},
-{"type":"image","title":"Dernière lumière","description":"Avant-dernière strate de la maquette.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23d2d2d2%22/%3E%3Cpath%20d%3D%22M0%20211%20L600%20167%20L600%20322%20L0%20280Z%22%20fill%3D%22%234b4b4b%22/%3E%3Ccircle%20cx%3D%22305%22%20cy%3D%22271%22%20r%3D%22116%22%20fill%3D%22%23999999%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20375%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%234b4b4b%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M115%200%20L234%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20235%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"},
-{"type":"image","title":"Fin de série","description":"Vingtième strate. La série pourra être prolongée.","media":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20600%20600%22%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22%23c9c0b4%22/%3E%3Cpath%20d%3D%22M0%20248%20L600%20216%20L600%20346%20L0%20260Z%22%20fill%3D%22%23222222%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22298%22%20r%3D%22123%22%20fill%3D%22%237c756c%22%20opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M0%20480%20Q180%20390%20330%20500%20T600%20420%20V600%20H0Z%22%20fill%3D%22%23222222%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M140%200%20L252%20600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M0%20300%20H600%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E"}
+
+ {"type":"video","title":"Cohérence Cosmique - Moto GP","nature":"Harschlive [w/ Tuğba Varol]","date":"2026","lieu":"Bruitisme / Le Générateur [Gentilly]","description":"warm up + race (live) - 2026","media":"cocolive.mp4","poster":"cocolive.png"},
+
+ {"type":"video","title":"Laissez-moi shunter","nature":"Installation","date":"2023","lieu":"Gratter les murs / La maison du jardinier [Chaux Lès Ports]","media":"shunter.mp4","poster":"shunter.jpg"},
+
+ {"type":"gallery","title":"Cubicuité","nature":"Installation","date":"2023","lieu":"Ni on ni off / Le Point Commun [Annecy]","media":["cubicuite01.jpg","cubicuite02.jpg","cubicuite03.jpg","cubicuite04.jpg"]},
+
+ {"type":"gallery","title":"Avant Tout","nature":"Installation","date":"2023","lieu":"Ni on ni off / Le point Commun [Annecy]","media":["fantasme01.jpg","fantasme02.jpg","fantasme03.jpg"]},
+
+ {"type":"gallery","title":"Antimachine","nature":"Installation","date":"2023","lieu":"Ni on ni off / Le point Commun [Annecy]","media":["antimachine01.jpg","antimachine02.jpg","antimachine03.jpg","antimachine04.jpg","antimachine05.jpg"]},
+
+ {"type":"gallery","title":"What I am nourrishing?","nature":"Installation [w/ Tuğba Varol]","date":"2020","lieu":"Platform Project [Athína]","media":["nourrish01.png","nourrish03.jpg","nourrish04.jpg","nourrish05.jpg",{ type: "video", src: "nourrish02.mp4", poster: "nourrish02.png" }]},
+
+ {"type":"video","title":"Sans titre","nature":"Installation","date":"2020","lieu":"I ❤ Human / Come Alone [Athína]","media":"ilovehuman.mp4","poster":"ilovehuman.png"},
+
+ {"type":"video","title":"Gravitational collapse of an habitat","nature":"Installation","date":"2018","lieu":"4 Meta For 1 / Come Alone [Athína]","media":"gravit.mp4","poster":"gravit.jpg"},
+
+ {"type":"video","title":"Perma Cult","nature":"Installation","date":"2019","lieu":"Opération Rhizome [Résonnance, Biennale de Lyon] / La Menuiserie [Lyon]","media":"permacult02.mp4","poster":"permacult01.png"},
+
+ {"type":"video","title":"Fan","nature":"Installation","date":"2019","lieu":"L'apparente simplicité des choses / Le point commun [Annecy]","media":"fan02.mp4","poster":"fan01.jpg"},
+
+ {"type":"video","title":"Reinforced Concrete","nature":"Installation","date":"2016","lieu":"Save Delete Cancel / Beton7 [Athína]","media":"bebeton02.mp4","poster":"bebeton01.png"},
+
+ {"type":"video","title":"Revolution","nature":"Installation","date":"2016","lieu":"Save Delete Cancel / Beton7 [Athína]","media":"revolution02.mp4","poster":"revolution01.png"},
+
+ {"type":"gallery","title":"Sans titre","nature":"Installation","date":"2014","lieu":" 14 / Chapelle des Pénitents Bleus [Narbonne]","media":["cross01.jpg","cross02.jpg"]}
 ];
 const site=document.getElementById('site'), viewer=document.getElementById('viewer'), content=document.getElementById('viewer-content'), caption=document.getElementById('caption');
 // Une fonction de navigation photo par strate de type galerie (index = numéro de strate).
 const galleryMoves={};
+const galleryResets={};
 let currentStrate=0,currentPhoto=0;
 const list=item=>Array.isArray(item.media)?item.media:[item.media];
+const mediaSrc=entry=>typeof entry==='string'?entry:entry.src;
+const mediaPoster=entry=>typeof entry==='object'&&entry?entry.poster||'':'';
+const isVideoEntry=entry=>typeof entry==='object'&&entry?entry.type==='video':/\.(mp4|webm|ogg|mov)(?:$|[?#])/i.test(String(entry||''));
 function open(i,p=0){currentStrate=i;currentPhoto=p;renderViewer();viewer.classList.add('open');document.body.style.overflow='hidden'}
 function close(){const v=content.querySelector('video');if(v)v.pause();viewer.classList.remove('open');content.replaceChildren();document.body.style.overflow=''}
 function renderViewer(){
- const item=STRATES[currentStrate];content.replaceChildren();
- if(item.type==='video'){const v=document.createElement('video');v.src=item.media;v.poster=item.poster;v.controls=true;v.controlsList='nodownload noplaybackrate noremoteplayback';v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.autoplay=true;v.playsInline=true;content.append(v);viewer.querySelectorAll('.nav').forEach(b=>b.hidden=true)}
- else{const img=document.createElement('img');img.src=list(item)[currentPhoto];content.append(img);viewer.querySelectorAll('.nav').forEach(b=>b.hidden=item.type!=='gallery')}
+ const item=STRATES[currentStrate],entry=list(item)[currentPhoto],video=item.type==='video'||isVideoEntry(entry);
+ content.replaceChildren();
+ if(video){const v=document.createElement('video');v.src=item.type==='video'?item.media:mediaSrc(entry);v.poster=item.type==='video'?item.poster:mediaPoster(entry);v.controls=true;v.controlsList='nodownload noplaybackrate noremoteplayback';v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.autoplay=true;v.playsInline=true;content.append(v)}
+ else{const img=document.createElement('img');img.src=mediaSrc(entry);content.append(img)}
+ viewer.querySelectorAll('.nav').forEach(b=>b.hidden=item.type!=='gallery'||list(item).length<=1);
  caption.textContent=String(currentStrate+1).padStart(2,'0')+' — '+item.title+(item.type==='gallery'?' · '+(currentPhoto+1)+'/'+item.media.length:'');
 }
 function step(d){const item=STRATES[currentStrate];if(item.type!=='gallery')return;currentPhoto=(currentPhoto+d+item.media.length)%item.media.length;renderViewer()}
@@ -163,54 +232,65 @@ STRATES.forEach((item,i)=>{
  const section=document.createElement('section');section.className='strate '+(i===0?'active':'');
  const grid=document.createElement('div');grid.className='composition';
  const media=document.createElement('div');media.className='cell media';
- const img=document.createElement('img');img.src=Array.isArray(item.media)?item.media[0]:item.poster||item.media;img.alt=item.title;media.append(img);
- if(item.type==='video'){
-  const play=document.createElement('span');
-  play.className='video-play';
-  play.setAttribute('aria-hidden','true');
-  media.append(play);
-  media.setAttribute('role','button');
-  media.setAttribute('aria-label','Lire la vidéo : '+item.title);
-  media.tabIndex=0;
-  media.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}});
+ const img=document.createElement('img');img.alt=item.title;media.append(img);
+ const play=document.createElement('span');play.className='video-play';play.setAttribute('aria-hidden','true');
+ function updateThumbnail(entry){
+  const video=item.type==='video'||isVideoEntry(entry);
+  img.src=video?(item.type==='video'?item.poster:mediaPoster(entry))||'data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"%3E%3Crect width="600" height="600" fill="%23111"/%3E%3C/svg%3E':mediaSrc(entry);
+  if(video){if(!play.parentNode)media.append(play)}else if(play.parentNode)play.remove();
  }
  if(item.type==='gallery'){
   let p=0;const prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span');
   prev.className='arrow prev';prev.textContent='‹';next.className='arrow next';next.textContent='›';count.className='count';count.textContent='1/'+item.media.length;
-  function move(d){p=(p+d+item.media.length)%item.media.length;img.src=item.media[p];count.textContent=(p+1)+'/'+item.media.length}
-  // La fonction move est mémorisée : les flèches gauche/droite du clavier y accèdent.
-  galleryMoves[i]=move;
-  prev.onclick=e=>{e.stopPropagation();move(-1)};next.onclick=e=>{e.stopPropagation();move(1)};media.append(prev,next,count);
+  function renderThumb(){updateThumbnail(item.media[p]);count.textContent=(p+1)+'/'+item.media.length}
+  function move(d){p=(p+d+item.media.length)%item.media.length;renderThumb()}
+  renderThumb();galleryMoves[i]=move;galleryResets[i]=()=>{p=0;renderThumb()};
+  prev.onclick=e=>{e.stopPropagation();move(-1)};next.onclick=e=>{e.stopPropagation();move(1)};if(item.media.length>1)media.append(prev,next,count);
   media.onclick=()=>open(i,p);
- }else media.onclick=()=>open(i);
+ }else{
+  updateThumbnail(item);
+  if(item.type==='video'){media.setAttribute('role','button');media.setAttribute('aria-label','Lire la vidéo : '+item.title);media.tabIndex=0;media.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}})}
+  media.onclick=()=>open(i);
+ }
  grid.append(media);section.append(grid);site.append(section);
 });
 let activeStrate=0, wheelLocked=false, wheelRemainder=0;
 const planes=[...document.querySelectorAll('.strate')];
 const strateSlider=document.getElementById('strate-slider');
 const strateHandle=document.getElementById('strate-handle');
-const metaTitle=document.getElementById('meta-title'),metaNature=document.getElementById('meta-nature'),metaLieu=document.getElementById('meta-lieu');
+const strateControl=document.getElementById('strate-control');
+const metaTitle=document.getElementById('meta-title'),metaNature=document.getElementById('meta-nature'),metaDate=document.getElementById('meta-date'),metaLieu=document.getElementById('meta-lieu');
 strateSlider.max=String(STRATES.length-1);
 function positionHandle(){
  const min=Number(strateSlider.min)||0, max=Number(strateSlider.max)||1;
  const ratio=max===min?0:(Number(strateSlider.value)-min)/(max-min);
- // Le tiret utilise exactement le même axe central que la ligne CSS.
- strateHandle.style.top=(ratio*100)+'%';
+ // Le centre de la capsule reste à 13 px des extrémités du contrôle :
+ // son bord conserve ainsi exactement les 4 px de marge de la barre.
+ const halfHandle=strateHandle.offsetHeight/2;
+ const travel=Math.max(0,strateControl.clientHeight-2*halfHandle);
+ strateHandle.style.top=(halfHandle+ratio*travel)+'px';
 }
 positionHandle();
+window.addEventListener('resize',positionHandle);
 strateSlider.addEventListener('input',positionHandle);
 function showStrate(index){
- activeStrate=Math.max(0,Math.min(STRATES.length-1,index));
+ const nextStrate=Math.max(0,Math.min(STRATES.length-1,index));
+ if(nextStrate!==activeStrate&&galleryResets[activeStrate])galleryResets[activeStrate]();
+ activeStrate=nextStrate;
  const item=STRATES[activeStrate];
- // Trois lignes type du cartel : elles reprennent les données si elles existent,
- // sinon elles affichent les textes de substitution à remplacer plus tard.
+ // Les trois lignes bleues sont pilotées par nature, date et lieu dans STRATES.
  metaTitle.textContent=item.title||"Nom de l'œuvre";
- metaNature.textContent=item.nature||'Nature / technique';
- metaLieu.textContent=item.lieu||'Lieu / année';
- // Le cartel alterne : à gauche pour les strates paires, à droite pour les impaires.
- const meta=document.getElementById('strate-meta');
- meta.classList.toggle('side-left',activeStrate%2===0);
- meta.classList.toggle('side-right',activeStrate%2===1);
+ metaNature.textContent=item.nature||'';
+ metaDate.textContent=item.date||'';
+ metaLieu.replaceChildren();
+ if(item.lieu){
+  const lieuLink=document.createElement('a');
+  lieuLink.href=item.lieuUrl||'https://example.com';
+  lieuLink.target='_blank';
+  lieuLink.rel='noopener noreferrer';
+  lieuLink.textContent=item.lieu;
+  metaLieu.append(lieuLink);
+ }
  planes.forEach((plane,i)=>plane.classList.toggle('active',i===activeStrate));
  strateSlider.value=String(activeStrate);
  positionHandle();
@@ -222,7 +302,7 @@ function navigate(direction){showStrate(activeStrate+direction)}
 showStrate(0);
 // La roulette et le pavé tactile font avancer/reculer dans la profondeur.
 window.addEventListener('wheel',e=>{
- if(viewer.classList.contains('open'))return;
+ if(viewer.classList.contains('open')||textPage.classList.contains('open'))return;
  e.preventDefault();
  if(wheelLocked)return;
  wheelRemainder+=e.deltaY;
@@ -261,8 +341,23 @@ document.addEventListener('touchend',e=>{
   if(Math.abs(dy)>SWIPE_MIN)navigate(dy<0?1:-1);
  }
 },{passive:true});
+// Deuxième page de texte : navigation par ancre dans le même onglet.
+const textPage=document.getElementById('text-page');
+const pageBtn=document.getElementById('page-btn');
+const pageBtnImg=document.getElementById('page-btn-img');
+function syncPage(){
+ const on2=location.hash==='#page2';
+ textPage.classList.toggle('open',on2);
+ document.body.style.overflow=on2?'hidden':'';
+ pageBtn.setAttribute('href',on2?'#page1':'#page2');
+ pageBtn.setAttribute('aria-label',on2?'Retour à la page 1':'Aller à la page 2');
+  pageBtnImg.src=on2?pageBtnImg.dataset.page2Src:pageBtnImg.dataset.page1Src;
+}
+window.addEventListener('hashchange',syncPage);
+syncPage();
 viewer.querySelector('.close').onclick=close;viewer.querySelector('.prev').onclick=()=>step(-1);viewer.querySelector('.next').onclick=()=>step(1);
 document.addEventListener('keydown',e=>{
+ if(textPage.classList.contains('open')){if(e.key==='Escape')location.hash='#page1';return}
  if(viewer.classList.contains('open')){
   if(e.key==='Escape')close();
   if(e.key==='ArrowLeft')step(-1);
@@ -282,3 +377,10 @@ document.addEventListener('keydown',e=>{
 });
 </script>
 </body></html>
+<style>
+/* La sélection du texte reste possible pour copier-coller. */
+html, body, body * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+</style>
