@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NO-ON-NO-OFF/Adrien.Chevier</title>
+<title>ANTIMACHINE</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;background:#fff;color:#000;font-family:"Times New Roman",Times,Georgia,serif}
 /* Flèche blanche à contour noir, dans l'esprit du curseur Windows 11. */
@@ -45,8 +45,13 @@ html,body{height:100%;overflow:hidden}
 /* Page de texte : véritable marge intérieure entre le texte et les quatre bords de la fenêtre. */
 #text-page{display:none;position:fixed;box-sizing:border-box;inset:0;z-index:25;background:#0000EE;color:#000;overflow:auto;text-align:left;font-family:"Times New Roman",Times,Georgia,serif;padding:4px !important}
 #text-page.open{display:block}
-#text-page-inner{box-sizing:border-box;width:100%;max-width:44em;min-height:calc(100% - 0px);margin:0;padding:42px 0 0;text-align:left}
-@media(max-width:600px){#text-page{padding:4px !important}}
+#text-page-inner{position:relative;z-index:2;box-sizing:border-box;width:50%;max-width:none;min-height:calc(100% - 0px);margin:0;padding:42px 24px 0 0;text-align:left}
+#page2-image{position:absolute;z-index:1;top:0;right:0;width:50%;height:100%;object-fit:contain;object-position:center center;display:block}
+@media(max-width:600px){
+  #text-page{padding:4px !important}
+  #text-page-inner{width:50%;padding:42px 12px 0 0}
+  #page2-image{width:50%;height:100%;object-fit:contain}
+}
 #text-page h1{font-weight:700;font-size:clamp(34px,5vw,58px);line-height:1.15;margin:0 0 20px}
 #text-page h3{font-weight:700;font-size:clamp(20px,2.4vw,28px);margin:26px 0 10px;color:#000;text-decoration:underline}
 #text-page p{font-size:clamp(15px,1.4vw,19px);line-height:1.4;margin:0 0 14px}
@@ -147,6 +152,7 @@ html,body{height:100%;overflow:hidden}
 <a id="page-btn" href="#page2" title="Page 2" aria-label="Aller à la page 2"><img id="page-btn-img" src="mire02.jpg" data-page1-src="mire01.png" data-page2-src="mire02.png" alt="Navigation" width="30" height="30"></a>
 <section id="text-page" role="dialog" aria-modal="true" aria-label="Deuxième page de texte">
 
+<img id="page2-image" src="disk.png" alt="">
 <div id="text-page-inner">
 <br>
 <p>La recherche de vie extraterrestre se heurte aujourd’hui à la difficulté de définir la vie elle-même. La frontière entre la matière inerte et celle qui se meut est trouble. L’idée d’une transformation spontanée s’éloigne, laissant entrevoir la possibilité d’une infinité de formes de vie intermédiaires. Une arborescence chaotique, plutôt qu’un spectre bipolaire non-vivant / vivant. Si même l’inerte peut être un ersatz de vie, qu’en est-il des choses qui s’animent déjà ? Pourrait-il y avoir quelque chose sur le point de devenir vivant, et pourquoi pas intelligent, dans un objet aussi insignifiant neurologiquement parlant, qu’un ventilateur ?</p>
