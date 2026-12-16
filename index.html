@@ -20,7 +20,17 @@ html,body{height:100%;overflow:hidden}
 .gallery-arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:24px;height:28px;padding:0;border:0;background:transparent;color:#000;font:normal 23px/1 "Times New Roman",Times,serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .gallery-arrow.prev{left:calc(50% - min(calc(100vw - 72px),calc(100dvh - 8px))/2 - 30px)}
 .gallery-arrow.next{right:calc(50% - min(calc(100vw - 72px),calc(100dvh - 8px))/2 - 30px)}
-.gallery-count{position:absolute;z-index:3;right:calc(50% - min(calc(100vw - 72px),calc(100dvh - 8px))/2 - 42px);bottom:calc(50% - min(calc(100vw - 72px),calc(100dvh - 8px))/2 + 2px);padding:0;background:transparent;color:#000;font:normal 12px/1 "Times New Roman",Times,serif;letter-spacing:.02em}
+.gallery-count{
+  position:absolute;
+  z-index:3;
+  left:calc(50% + min(calc(100vw - 72px),calc(100dvh - 8px))/2 + 7px);
+  bottom:calc(50% - min(calc(100vw - 72px),calc(100dvh - 8px))/2 + 2px);
+  padding:0;
+  background:transparent;
+  color:#000;
+  font:normal 12px/1 "Times New Roman",Times,serif;
+  letter-spacing:.02em;
+}
 .gallery-arrow:focus,.gallery-arrow:focus-visible,.gallery-count:focus{outline:none;box-shadow:none}
 @media(max-width:560px){.composition.gallery-composition{width:min(calc(100vw - 56px),calc(100dvh - 8px));height:min(calc(100vw - 56px),calc(100dvh - 8px))}.gallery-arrow.prev{left:2px}.gallery-arrow.next{right:2px}.gallery-count{right:2px;bottom:calc(50% - min(calc(100vw - 56px),calc(100dvh - 8px))/2 - 20px)}}
 /* Les miniatures et les lecteurs intégrés restent dans le carré de la strate. */
@@ -309,10 +319,11 @@ function playYouTubeInPlace(media,entry,title){
  activeYoutubePlayback={media,poster,play};
  // La demande est faite directement dans le geste de clic. Si elle est refusée,
  // le lecteur reste dans le carré ; s'il est quitté en plein écran, la miniature revient.
- if(media.requestFullscreen){
-  const request=media.requestFullscreen();
-  if(request&&typeof request.catch==='function')request.catch(()=>{});
- }
+ // Le plein écran est demandé directement sur le lecteur YouTube
+if(frame.requestFullscreen){
+ const request=frame.requestFullscreen();
+ if(request&&typeof request.catch==='function')request.catch(()=>{});
+}
 }
 STRATES.forEach((item,i)=>{
  const section=document.createElement('section');section.className='strate '+(i===0?'active':'');
