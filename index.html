@@ -14,6 +14,15 @@ html,body{height:100%;overflow:hidden}
 /* Le carré est positionné avec un décalage en pourcentage : l'espace restant est
    réparti de façon identique en haut et en bas, au demi-pixel près. */
 .composition{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 8px),calc(100dvh - 8px));height:min(calc(100vw - 8px),calc(100dvh - 8px));display:block}
+/* Les galeries réservent une marge latérale aux commandes, sans toucher au carré média. */
+.composition.gallery-composition{width:min(calc(100vw - 72px),calc(100dvh - 8px));height:min(calc(100vw - 72px),calc(100dvh - 8px))}
+/* Commandes extérieures : noires, fines et sans fond. */
+.gallery-arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:24px;height:28px;padding:0;border:0;background:transparent;color:#000;font:normal 23px/1 "Times New Roman",Times,serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.gallery-arrow.prev{left:calc(50% - min(calc(100vw - 72px),calc(100dvh - 8px))/2 - 30px)}
+.gallery-arrow.next{right:calc(50% - min(calc(100vw - 72px),calc(100dvh - 8px))/2 - 30px)}
+.gallery-count{position:absolute;z-index:3;right:calc(50% - min(calc(100vw - 72px),calc(100dvh - 8px))/2 - 42px);bottom:calc(50% - min(calc(100vw - 72px),calc(100dvh - 8px))/2 + 2px);padding:0;background:transparent;color:#000;font:normal 12px/1 "Times New Roman",Times,serif;letter-spacing:.02em}
+.gallery-arrow:focus,.gallery-arrow:focus-visible,.gallery-count:focus{outline:none;box-shadow:none}
+@media(max-width:560px){.composition.gallery-composition{width:min(calc(100vw - 56px),calc(100dvh - 8px));height:min(calc(100vw - 56px),calc(100dvh - 8px))}.gallery-arrow.prev{left:2px}.gallery-arrow.next{right:2px}.gallery-count{right:2px;bottom:calc(50% - min(calc(100vw - 56px),calc(100dvh - 8px))/2 - 20px)}}
 /* Les miniatures et les lecteurs intégrés restent dans le carré de la strate. */
 .composition.video-format{width:min(calc(100vw - 8px),calc(100dvh - 8px));height:min(calc(100vw - 8px),calc(100dvh - 8px));aspect-ratio:1/1}
 .composition.video-format .media{overflow:hidden;background:#000}
@@ -77,17 +86,17 @@ html,body{height:100%;overflow:hidden}
 /* Navigation verticale : une ligne fine et un curseur discret */
 #strate-control{position:fixed;z-index:10;right:4px;top:4px;bottom:4px;height:auto;width:12px;margin:0;padding:0;border:0;background:transparent;display:flex;align-items:stretch;justify-content:center;touch-action:none}
 /* La ligne est dessinée indépendamment du slider : son axe est exactement au centre du contrôle. */
-#strate-control::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:#d5d5d5;border-radius:2px;pointer-events:none}
+#strate-control::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:#e2e2e2;border-radius:0;pointer-events:none}
 #strate-slider{position:relative;z-index:1;appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;direction:ltr;width:12px;height:100%;margin:0;padding:0;background:transparent;cursor:ns-resize;touch-action:none;outline:none;align-self:stretch}
 #strate-slider::-webkit-slider-runnable-track{width:12px;background:transparent;border:0}
 #strate-slider::-moz-range-track{width:12px;background:transparent;border:0}
 #strate-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:2px;border:0;border-radius:0;background:transparent}
 #strate-slider::-moz-range-thumb{width:12px;height:2px;border:0;border-radius:0;background:transparent}
-#strate-handle{position:absolute;z-index:2;left:50%;top:13px;width:6px;height:26px;background:#777;border-radius:999px;transform:translate(-50%,-50%);pointer-events:none;transition:background-color .12s ease,width .12s ease}
+#strate-handle{position:absolute;z-index:2;left:50%;top:13px;width:10px;height:2px;background:#777;border-radius:0;transform:translate(-50%,-50%);pointer-events:none;transition:background-color .12s ease,width .12s ease}
 #strate-slider:focus-visible::-webkit-slider-thumb{outline:1px solid #0000EE;outline-offset:3px}
 #strate-slider:focus-visible::-moz-range-thumb{outline:1px solid #0000EE;outline-offset:3px}
-#strate-control:hover #strate-handle{background:#333;width:7px}
-#strate-control:active #strate-handle{background:#000;width:7px}
+#strate-control:hover #strate-handle{background:#333;width:12px}
+#strate-control:active #strate-handle{background:#000;width:12px}
 @media(max-width:560px){.text{padding:12px}.text .n{font-size:13px;margin-bottom:10px}.text h2{font-size:30px;margin-bottom:12px}.text p{font-size:14px}.arrow{width:27px;height:36px}}
 
 /* Commandes de diaporama : petites, blanches et sans fond */
@@ -317,12 +326,16 @@ STRATES.forEach((item,i)=>{
   if(video){if(!play.parentNode)media.append(play)}else if(play.parentNode)play.remove();
  }
  if(item.type==='gallery'){
+  grid.classList.add('gallery-composition');
   let p=0;const prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span');
-  prev.className='arrow prev';prev.textContent='‹';next.className='arrow next';next.textContent='›';count.className='count';count.textContent='1/'+item.media.length;
+  prev.className='gallery-arrow prev';prev.textContent='‹';prev.setAttribute('aria-label','Image précédente');
+  next.className='gallery-arrow next';next.textContent='›';next.setAttribute('aria-label','Image suivante');
+  count.className='gallery-count';count.textContent='1/'+item.media.length;
   function renderThumb(){updateThumbnail(item.media[p]);grid.classList.remove('video-format');count.textContent=(p+1)+'/'+item.media.length}
   function move(d){p=(p+d+item.media.length)%item.media.length;renderThumb()}
   renderThumb();galleryMoves[i]=move;galleryResets[i]=()=>{p=0;renderThumb()};
-  prev.onclick=e=>{e.stopPropagation();move(-1)};next.onclick=e=>{e.stopPropagation();move(1)};if(item.media.length>1)media.append(prev,next,count);
+  prev.onclick=e=>{e.stopPropagation();move(-1)};next.onclick=e=>{e.stopPropagation();move(1)};
+  if(item.media.length>1)section.append(prev,next);section.append(count);
   media.onclick=()=>{const entry=item.media[p];if(isYouTubeEntry(entry))playYouTubeInPlace(media,entry,item.title);else open(i,p)};
  }else{
   updateThumbnail(item);
