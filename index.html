@@ -270,10 +270,26 @@ function renderViewer(){
  caption.textContent=String(currentStrate+1).padStart(2,'0')+' — '+item.title+(item.type==='gallery'?' · '+(currentPhoto+1)+'/'+item.media.length:'');
 }
 function step(d){const item=STRATES[currentStrate];if(item.type!=='gallery')return;currentPhoto=(currentPhoto+d+item.media.length)%item.media.length;renderViewer()}
+let activeYoutubePlayback=null;
+document.addEventListener('fullscreenchange',()=>{
+ // À la sortie du plein écran, on arrête réellement la vidéo en détruisant
+ // l'iframe, puis on réaffiche la miniature carrée d'origine.
+ if(!document.fullscreenElement&&activeYoutubePlayback){
+  const state=activeYoutubePlayback;
+  activeYoutubePlayback=null;
+  const frame=state.media.querySelector('iframe');
+  if(frame)frame.remove();
+  state.poster.style.display='';
+  if(state.play)state.play.style.display='';
+ }
+});
 function playYouTubeInPlace(media,entry,title){
  const id=youtubeId(entry);
  if(!id||media.querySelector('iframe'))return;
- media.querySelectorAll('img,.video-play,.arrow,.count').forEach(el=>el.remove());
+ const poster=media.querySelector('img');
+ const play=media.querySelector('.video-play');
+ if(poster)poster.style.display='none';
+ if(play)play.style.display='none';
  const frame=document.createElement('iframe');
  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';
  frame.title=title||'Vidéo YouTube';
@@ -281,8 +297,9 @@ function playYouTubeInPlace(media,entry,title){
  frame.allowFullscreen=true;
  frame.referrerPolicy='strict-origin-when-cross-origin';
  media.append(frame);
+ activeYoutubePlayback={media,poster,play};
  // La demande est faite directement dans le geste de clic. Si elle est refusée,
- // le lecteur reste simplement agrandi dans la fenêtre avec sa marge de 3 px.
+ // le lecteur reste dans le carré ; s'il est quitté en plein écran, la miniature revient.
  if(media.requestFullscreen){
   const request=media.requestFullscreen();
   if(request&&typeof request.catch==='function')request.catch(()=>{});
