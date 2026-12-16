@@ -290,39 +290,92 @@ const isVideoEntry=entry=>typeof entry==='object'&&entry?entry.type==='video'||e
 const isYouTubeEntry=entry=>typeof entry==='object'&&entry&&(entry.type==='youtube'||!!entry.id);
 const youtubeId=entry=>typeof entry==='object'&&entry?(entry.id||entry.media||entry.src):entry;
 function open(i,p=0){currentStrate=i;currentPhoto=p;renderViewer();viewer.classList.add('open');document.body.style.overflow='hidden'}
-function close(){const v=content.querySelector('video');if(v)v.pause();viewer.classList.remove('open');content.replaceChildren();document.body.style.overflow=''}
+function close(){
+ const v=content.querySelector('video');if(v)v.pause();
+ if(viewerYoutubePlayer){try{viewerYoutubePlayer.destroy()}catch(_){}viewerYoutubePlayer=null;}
+ viewer.classList.remove('open');content.replaceChildren();document.body.style.overflow='';
+}
 function renderViewer(){
  const item=STRATES[currentStrate],entry=list(item)[currentPhoto];
  const singleMedia=item.type==='video'||item.type==='youtube';
  const video=singleMedia||isVideoEntry(entry);
  const youtube=singleMedia?item.type==='youtube':isYouTubeEntry(entry);
+ if(viewerYoutubePlayer){try{viewerYoutubePlayer.destroy()}catch(_){}viewerYoutubePlayer=null;}
  content.replaceChildren();
  if(youtube){
   const id=youtubeId(singleMedia?item:entry);
   const frame=document.createElement('iframe');
-  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';
+  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&enablejsapi=1&playsinline=1';
   frame.title=item.title||'Vidéo YouTube';
   frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.allowFullscreen=true;
   frame.referrerPolicy='strict-origin-when-cross-origin';
   content.append(frame);
- }else if(video){const v=document.createElement('video');v.src=singleMedia?item.media:mediaSrc(entry);v.poster=singleMedia?item.poster:mediaPoster(entry);v.controls=true;v.controlsList='nodownload noplaybackrate noremoteplayback';v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.autoplay=true;v.playsInline=true;content.append(v)}
- else{const img=document.createElement('img');img.src=mediaSrc(entry);content.append(img)}
+  attachYoutubePlayer(frame,null,player=>{viewerYoutubePlayer=player;});
+ }else if(video){
+  const v=document.createElement('video');v.src=singleMedia?item.media:mediaSrc(entry);
+  v.poster=singleMedia?item.poster:mediaPoster(entry);v.controls=true;
+  v.controlsList='nodownload noplaybackrate noremoteplayback';
+  v.disablePictureInPicture=true;v.disableRemotePlayback=true;
+  v.autoplay=true;v.playsInline=true;content.append(v);
+ }else{const img=document.createElement('img');img.src=mediaSrc(entry);content.append(img)}
  viewer.querySelectorAll('.nav').forEach(b=>b.hidden=item.type!=='gallery'||list(item).length<=1);
  caption.textContent=String(currentStrate+1).padStart(2,'0')+' — '+item.title+(item.type==='gallery'?' · '+(currentPhoto+1)+'/'+item.media.length:'');
 }
 function step(d){const item=STRATES[currentStrate];if(item.type!=='gallery')return;currentPhoto=(currentPhoto+d+item.media.length)%item.media.length;renderViewer()}
+
 let activeYoutubePlayback=null;
+let viewerYoutubePlayer=null;
+let youtubeApiLoading=false;
+const youtubeApiWaiters=[];
+function whenYoutubeApiReady(callback){
+ if(window.YT&&window.YT.Player){callback();return}
+ youtubeApiWaiters.push(callback);
+ if(youtubeApiLoading)return;
+ youtubeApiLoading=true;
+ const previous=window.onYouTubeIframeAPIReady;
+ window.onYouTubeIframeAPIReady=function(){
+  if(typeof previous==='function')previous();
+  youtubeApiLoading=false;
+  youtubeApiWaiters.splice(0).forEach(fn=>fn());
+ };
+ const script=document.createElement('script');
+ script.src='https://www.youtube.com/iframe_api';
+ document.head.append(script);
+}
+function attachYoutubePlayer(frame,onState,onReady){
+ whenYoutubeApiReady(()=>{
+  if(!frame.isConnected)return;
+  const player=new YT.Player(frame,{events:{
+   onReady:event=>{if(onReady)onReady(event.target);},
+   onStateChange:event=>{if(onState)onState(event.data,event.target);}
+  }});
+  if(frame.closest('#viewer'))viewerYoutubePlayer=player;
+  else if(activeYoutubePlayback&&activeYoutubePlayback.media.contains(frame))activeYoutubePlayback.player=player;
+ });
+}
+function restoreInlineYoutube(state){
+ if(!state)return;
+ if(state.player){try{state.player.destroy()}catch(_){}}
+ const frame=state.media.querySelector('iframe');
+ if(frame)frame.remove();
+ if(state.poster)state.poster.style.display='';
+ if(state.play)state.play.style.display='';
+ if(activeYoutubePlayback===state)activeYoutubePlayback=null;
+}
+let viewerWasFullscreen=false;
 document.addEventListener('fullscreenchange',()=>{
- // À la sortie du plein écran, on arrête réellement la vidéo en détruisant
- // l'iframe, puis on réaffiche la miniature carrée d'origine.
- if(!document.fullscreenElement&&activeYoutubePlayback){
-  const state=activeYoutubePlayback;
-  activeYoutubePlayback=null;
-  const frame=state.media.querySelector('iframe');
-  if(frame)frame.remove();
-  state.poster.style.display='';
-  if(state.play)state.play.style.display='';
+ // À la sortie du plein écran, revenir directement à la miniature.
+ if(document.fullscreenElement){
+  if(viewer.classList.contains('open'))viewerWasFullscreen=true;
+  return;
+ }
+ if(activeYoutubePlayback){
+  restoreInlineYoutube(activeYoutubePlayback);
+ }
+ if(viewerWasFullscreen&&viewer.classList.contains('open')){
+  viewerWasFullscreen=false;
+  close();
  }
 });
 function playYouTubeInPlace(media,entry,title){
@@ -333,21 +386,49 @@ function playYouTubeInPlace(media,entry,title){
  if(poster)poster.style.display='none';
  if(play)play.style.display='none';
  const frame=document.createElement('iframe');
- frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';
+ frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&enablejsapi=1&playsinline=1';
  frame.title=title||'Vidéo YouTube';
  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
  frame.allowFullscreen=true;
  frame.referrerPolicy='strict-origin-when-cross-origin';
  media.append(frame);
- activeYoutubePlayback={media,poster,play};
- // La demande est faite directement dans le geste de clic. Si elle est refusée,
- // le lecteur reste dans le carré ; s'il est quitté en plein écran, la miniature revient.
- // Le plein écran est demandé directement sur le lecteur YouTube
-if(frame.requestFullscreen){
- const request=frame.requestFullscreen();
- if(request&&typeof request.catch==='function')request.catch(()=>{});
+ const state={media,poster,play,player:null};
+ activeYoutubePlayback=state;
+ attachYoutubePlayer(frame,null,player=>{state.player=player;});
+ // Le clic utilisateur déclenche le plein écran du lecteur.
+ if(frame.requestFullscreen){
+  const request=frame.requestFullscreen();
+  if(request&&typeof request.catch==='function')request.catch(()=>{});
+ }
 }
-}
+
+// Barre d'espace : lecture/pause de toutes les vidéos (YouTube et fichiers locaux).
+document.addEventListener('keydown',e=>{
+ if(e.code!=='Space'||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+ const target=e.target;
+ if(target&&(/INPUT|TEXTAREA|SELECT/.test(target.tagName)||target.isContentEditable))return;
+ const inlineFrame=activeYoutubePlayback&&activeYoutubePlayback.media.querySelector('iframe');
+ const viewerOpen=viewer.classList.contains('open');
+ const viewerVideo=viewerOpen?content.querySelector('video'):null;
+ const viewerFrame=viewerOpen?content.querySelector('iframe'):null;
+ if(!inlineFrame&&!viewerVideo&&!viewerFrame)return;
+ e.preventDefault();
+ e.stopPropagation();
+ if(viewerVideo){
+  if(viewerVideo.paused){const p=viewerVideo.play();if(p&&p.catch)p.catch(()=>{});}
+  else viewerVideo.pause();
+  return;
+ }
+ const player=inlineFrame?activeYoutubePlayback.player:viewerYoutubePlayer;
+ if(player){
+  try{
+   const state=player.getPlayerState();
+   if(state===1)player.pauseVideo();
+   else if(state===0){player.seekTo(0,true);player.playVideo();}
+   else player.playVideo();
+  }catch(_){}
+ }
+},true);
 STRATES.forEach((item,i)=>{
  const section=document.createElement('section');section.className='strate '+(i===0?'active':'');
  const grid=document.createElement('div');grid.className='composition';
@@ -483,7 +564,7 @@ viewer.querySelector('.close').onclick=close;viewer.querySelector('.prev').oncli
 document.addEventListener('keydown',e=>{
  if(textPage.classList.contains('open')){if(e.key==='Escape')location.hash='#page1';return}
  if(viewer.classList.contains('open')){
-  if(e.key==='Escape')close();
+  if(e.key==='Escape'&&!document.fullscreenElement)close();
   if(e.key==='ArrowLeft')step(-1);
   if(e.key==='ArrowRight')step(1);
   return;
