@@ -60,6 +60,7 @@ html,body{height:100%;overflow:hidden}
 #viewer.open{display:flex;align-items:center;justify-content:center}
 #viewer img{width:100%;height:100%;object-fit:contain}
 #viewer video{width:100%;height:100%;object-fit:contain}
+#viewer iframe{width:100%;height:100%;border:0;display:block}
 /* Masquer le menu « trois points » des commandes vidéo natives */
 #viewer video::-webkit-media-controls-overflow-button{display:none!important}
 .close,.nav{position:absolute;z-index:2;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
@@ -203,13 +204,13 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, #site::-webkit-scrollbar,
 // Les chemins sont relatifs à ce fichier HTML.
 const STRATES = [
 
- {"type":"video","title":"Cohérence Cosmique - Moto GP","nature":"Harschlive [w/ Tuğba Varol]","date":"2026","lieu":"Bruitisme / Le Générateur [Gentilly]","description":"warm up + race (live) - 2026","media":"cocolive.mp4","poster":"cocolive.png"},
+ {"type":"youtube","title":"Cohérence Cosmique - Moto GP","nature":"Harschlive [w/ Tuğba Varol]","date":"2026","lieu":"Bruitisme / Le Générateur [Gentilly]","description":"warm up + race (live) - 2026","media":"6SMk0pnXENQ","poster":"cocolive.png"},
 
- {"type":"video","title":"Laissez-moi shunter","nature":"Installation","date":"2023","lieu":"Gratter les murs / La maison du jardinier [Chaux Lès Ports]","media":"shunter.mp4","poster":"shunter.jpg"},
+ {"type":"youtube","title":"Laissez-moi shunter","nature":"Installation","date":"2023","lieu":"Gratter les murs / La maison du jardinier [Chaux Lès Ports]","media":"Fu6PCP-fg0k","poster":"shunter.jpg"},
 
  {"type":"gallery","title":"Cubicuité","nature":"Installation","date":"2023","lieu":"Ni on ni off / Le Point Commun [Annecy]","media":["cubicuite02.jpg","cubicuite01.jpg","cubicuite03.jpg","cubicuite04.jpg"]},
 
- {"type":"gallery","title":"Avant Tout","nature":"Installation","date":"2023","lieu":"Ni on ni off / Le point Commun [Annecy]","media":["fantasme04.jpg","fantasme01.jpg","fantasme02.jpg"]},
+ {"type":"gallery","title":"Avant Tout","nature":"Installation","date":"2023","lieu":"Ni on ni off / Le point Commun [Annecy]","media":["fantasme04.jpg","fantasme01.jpg","fantasme02.jpg",{ type:"youtube", id:"KTKnIx8w9PA" }]},
 
  {"type":"gallery","title":"Antimachine","nature":"Installation","date":"2023","lieu":"Ni on ni off / Le point Commun [Annecy]","media":["antimachine05.jpg","antimachine02.jpg","antimachine03.jpg","antimachine04.jpg","antimachine01.jpg"]},
 
@@ -219,11 +220,11 @@ const STRATES = [
 
  {"type":"video","title":"Gravitational collapse of an habitat","nature":"Installation","date":"2018","lieu":"4 Meta For 1 / Come Alone [Athína]","media":"gravit.mp4","poster":"gravit.jpg"},
 
- {"type":"video","title":"Perma Cult","nature":"Installation","date":"2019","lieu":"Opération Rhizome [Résonnance, Biennale de Lyon] / La Menuiserie [Lyon]","media":"permacult02.mp4","poster":"permacult01.png"},
+ {"type":"youtube","title":"Perma Cult","nature":"Installation","date":"2019","lieu":"Opération Rhizome [Résonnance, Biennale de Lyon] / La Menuiserie [Lyon]","media":"wWoPb3NLKeg","poster":"permacult01.png"},
 
  {"type":"video","title":"Fan","nature":"Installation","date":"2019","lieu":"L'apparente simplicité des choses / Le point commun [Annecy]","media":"fan02.mp4","poster":"fan01.jpg"},
 
- {"type":"video","title":"Reinforced Concrete","nature":"Installation","date":"2016","lieu":"Save Delete Cancel / Beton7 [Athína]","media":"bebeton02.mp4","poster":"bebeton01.png"},
+ {"type":"youtube","title":"Reinforced Concrete","nature":"Installation","date":"2016","lieu":"Save Delete Cancel / Beton7 [Athína]","media":"Uct1gnvv7Q0","poster":"bebeton01.png"},
 
  {"type":"video","title":"Revolution","nature":"Installation","date":"2016","lieu":"Save Delete Cancel / Beton7 [Athína]","media":"revolution02.mp4","poster":"revolution01.png"},
 
@@ -235,15 +236,29 @@ const galleryMoves={};
 const galleryResets={};
 let currentStrate=0,currentPhoto=0;
 const list=item=>Array.isArray(item.media)?item.media:[item.media];
-const mediaSrc=entry=>typeof entry==='string'?entry:entry.src;
-const mediaPoster=entry=>typeof entry==='object'&&entry?entry.poster||'':'';
-const isVideoEntry=entry=>typeof entry==='object'&&entry?entry.type==='video':/\.(mp4|webm|ogg|mov)(?:$|[?#])/i.test(String(entry||''));
+const mediaSrc=entry=>typeof entry==='string'?entry:(entry.id||entry.src||entry.media);
+const mediaPoster=entry=>typeof entry==='object'&&entry?(entry.poster||(entry.type==='youtube'||entry.id?'https://img.youtube.com/vi/'+(entry.id||entry.media)+'/hqdefault.jpg':'')):'';
+const isVideoEntry=entry=>typeof entry==='object'&&entry?entry.type==='video'||entry.type==='youtube'||!!entry.id:/\.(mp4|webm|ogg|mov)(?:$|[?#])/i.test(String(entry||''));
+const isYouTubeEntry=entry=>typeof entry==='object'&&entry&&(entry.type==='youtube'||!!entry.id);
+const youtubeId=entry=>typeof entry==='object'&&entry?(entry.id||entry.media||entry.src):entry;
 function open(i,p=0){currentStrate=i;currentPhoto=p;renderViewer();viewer.classList.add('open');document.body.style.overflow='hidden'}
 function close(){const v=content.querySelector('video');if(v)v.pause();viewer.classList.remove('open');content.replaceChildren();document.body.style.overflow=''}
 function renderViewer(){
- const item=STRATES[currentStrate],entry=list(item)[currentPhoto],video=item.type==='video'||isVideoEntry(entry);
+ const item=STRATES[currentStrate],entry=list(item)[currentPhoto];
+ const singleMedia=item.type==='video'||item.type==='youtube';
+ const video=singleMedia||isVideoEntry(entry);
+ const youtube=singleMedia?item.type==='youtube':isYouTubeEntry(entry);
  content.replaceChildren();
- if(video){const v=document.createElement('video');v.src=item.type==='video'?item.media:mediaSrc(entry);v.poster=item.type==='video'?item.poster:mediaPoster(entry);v.controls=true;v.controlsList='nodownload noplaybackrate noremoteplayback';v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.autoplay=true;v.playsInline=true;content.append(v)}
+ if(youtube){
+  const id=youtubeId(singleMedia?item:entry);
+  const frame=document.createElement('iframe');
+  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';
+  frame.title=item.title||'Vidéo YouTube';
+  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.allowFullscreen=true;
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  content.append(frame);
+ }else if(video){const v=document.createElement('video');v.src=singleMedia?item.media:mediaSrc(entry);v.poster=singleMedia?item.poster:mediaPoster(entry);v.controls=true;v.controlsList='nodownload noplaybackrate noremoteplayback';v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.autoplay=true;v.playsInline=true;content.append(v)}
  else{const img=document.createElement('img');img.src=mediaSrc(entry);content.append(img)}
  viewer.querySelectorAll('.nav').forEach(b=>b.hidden=item.type!=='gallery'||list(item).length<=1);
  caption.textContent=String(currentStrate+1).padStart(2,'0')+' — '+item.title+(item.type==='gallery'?' · '+(currentPhoto+1)+'/'+item.media.length:'');
@@ -256,8 +271,8 @@ STRATES.forEach((item,i)=>{
  const img=document.createElement('img');img.alt=item.title;media.append(img);
  const play=document.createElement('span');play.className='video-play';play.setAttribute('aria-hidden','true');
  function updateThumbnail(entry){
-  const video=item.type==='video'||isVideoEntry(entry);
-  img.src=video?(item.type==='video'?item.poster:mediaPoster(entry))||'data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"%3E%3Crect width="600" height="600" fill="%23111"/%3E%3C/svg%3E':mediaSrc(entry);
+  const video=item.type==='video'||item.type==='youtube'||isVideoEntry(entry);
+  img.src=video?((item.type==='video'||item.type==='youtube')?item.poster:mediaPoster(entry))||'data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"%3E%3Crect width="600" height="600" fill="%23111"/%3E%3C/svg%3E':mediaSrc(entry);
   if(video){if(!play.parentNode)media.append(play)}else if(play.parentNode)play.remove();
  }
  if(item.type==='gallery'){
@@ -270,7 +285,7 @@ STRATES.forEach((item,i)=>{
   media.onclick=()=>open(i,p);
  }else{
   updateThumbnail(item);
-  if(item.type==='video'){media.setAttribute('role','button');media.setAttribute('aria-label','Lire la vidéo : '+item.title);media.tabIndex=0;media.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}})}
+  if(item.type==='video'||item.type==='youtube'){media.setAttribute('role','button');media.setAttribute('aria-label','Lire la vidéo : '+item.title);media.tabIndex=0;media.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}})}
   media.onclick=()=>open(i);
  }
  grid.append(media);section.append(grid);site.append(section);
