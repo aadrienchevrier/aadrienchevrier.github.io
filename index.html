@@ -406,4 +406,21 @@ document.addEventListener('keydown',e=>{
  }
  if(e.key==='ArrowDown'||e.key==='PageDown')navigate(1);
  if(e.key==='ArrowUp'||e.key==='PageUp')navigate(-1);
- // Flèches gauche/droite : sur une strate
+ // Flèches gauche/droite : sur une strate galerie, on passe de photo en photo.
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  const item=STRATES[activeStrate];
+  if(item&&item.type==='gallery'&&galleryMoves[activeStrate]){
+   e.preventDefault();
+   galleryMoves[activeStrate](e.key==='ArrowRight'?1:-1);
+  }
+ }
+});
+</script>
+</body></html>
+<style>
+/* La sélection du texte reste possible pour copier-coller. */
+html, body, body * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+</style>
